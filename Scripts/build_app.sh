@@ -23,4 +23,13 @@ cd "${BUILD_DIR}"
 rm -f "${APP_NAME}-v${VERSION}.zip"
 ditto -c -k --sequesterRsrc --keepParent "${APP_NAME}.app" "${APP_NAME}-v${VERSION}.zip"
 
+# Xcode registers every app it builds with Launch Services. When several
+# copies of com.lightmd.LightMD are registered, Finder (Open, Open With,
+# double-click) may launch one of these build products instead of
+# /Applications/LightMD.app, so take them off the register.
+echo "==> Unregistering build products from Launch Services..."
+LSREGISTER="/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister"
+"${LSREGISTER}" -u "${BUILT_APP}" || true
+"${LSREGISTER}" -u "${APP_BUNDLE}" || true
+
 echo "==> Done: ${BUILD_DIR}/${APP_NAME}-v${VERSION}.zip"
