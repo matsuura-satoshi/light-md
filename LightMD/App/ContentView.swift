@@ -162,7 +162,8 @@ struct ContentView: View {
     // chain, so it is the robust escape hatch.
     //
     // A local monitor sees every key event in the app, and each document
-    // window installs its own; the most recently installed one runs first.
+    // window installs its own; in practice the most recently installed one
+    // runs first.
     // So each monitor only acts on Cmd+P aimed at its own window — otherwise
     // the newest window would export its document whichever window the user
     // pressed Cmd+P in.
@@ -215,6 +216,9 @@ private struct HostingWindowReader: NSViewRepresentable {
 
         override func viewDidMoveToWindow() {
             super.viewDidMoveToWindow()
+            // Keep the last window on detach; the weak ref clears itself
+            // when the window goes away.
+            guard let window else { return }
             ref.window = window
         }
     }
