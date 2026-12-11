@@ -126,29 +126,43 @@ struct ContentView: View {
         .onDisappear {
             removePrintShortcutMonitor()
         }
-        // Ask SwiftUI to route open-document events for this window's file
-        // here instead of creating another window for it.
+        // Route open-document events here instead of letting SwiftUI create
+        // a new window: events for this window's own file (preferred over
+        // any other window), and, while this window is still empty, any
+        // file, so an empty window is reused rather than left behind.
         .handlesExternalEvents(
             preferring: fileURL.map { [$0.absoluteString] } ?? [],
-            allowing: fileURL.map { [$0.absoluteString] } ?? []
+            allowing: fileURL.map { [$0.absoluteString] } ?? ["*"]
         )
         .onOpenURL { url in
-            // Either the fresh window SwiftUI created for this event (it
-            // gets the event's first file), or the window that prefers it.
+            // This is the window SwiftUI picked for the event: a fresh or
+            // empty window (it gets the event's first file), or the window
+            // already showing this file.
             guard DocumentWindowOpener.isMarkdown(url) else { return }
             if appState.currentFileURL == nil {
+                // Bind right away, so a duplicate delivery of the same URL
+                // through AppDelegate finds this window by value.
+                fileURL = url
                 appState.openFile(url)
             } else if appState.currentFileURL == url {
                 openWindow(value: url)  // already shown here: bring to front
             } else {
-                // The preference match is string-based and may be looser
-                // than equality; never replace this window's file.
-                DocumentWindowOpener.shared.open([url])
+                // The preference match is string-based and looser than
+                // equality; never replace this window's file.
+                openWindow(value: url)
             }
         }
         .onChange(of: appState.currentFileURL) { _, newURL in
+            // Drop / Open… changed the shown file: keep the value in sync.
             if fileURL != newURL {
                 fileURL = newURL
+            }
+        }
+        .onChange(of: fileURL) { _, newURL in
+            // The value changed from outside (e.g. state restoration after
+            // the view appeared): show that file.
+            if let newURL, newURL != appState.currentFileURL {
+                appState.openFile(newURL)
             }
         }
         .onChange(of: appState.themeManager.preferences.selectedTheme) { _, _ in
