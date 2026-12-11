@@ -9,7 +9,7 @@
 /* Begin PBXBuildFile section */
 		16E95E4414D74BAF6E14E8C3 /* PDFPaginator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1508B89D9FAA5E649E727E9D /* PDFPaginator.swift */; };
 		20FCB2C2E5035241C541CB2D /* cmark in Frameworks */ = {isa = PBXBuildFile; productRef = D2C11EEC2EFE8E342A6787E6 /* cmark */; };
-		2940359DDB899050891DD29F /* PendingFileQueue.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2F3E2C7F96E800DDC10264E /* PendingFileQueue.swift */; };
+		2940359DDB899050891DD29F /* DocumentWindowOpener.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2F3E2C7F96E800DDC10264E /* DocumentWindowOpener.swift */; };
 		2EF1E4CBF723673A5B8F1025 /* BuiltinThemes.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8CE7EE906F0B83AE785AAD2E /* BuiltinThemes.swift */; };
 		36C088D7535D19516DB0B115 /* HTMLTemplateBuilder.swift in Sources */ = {isa = PBXBuildFile; fileRef = 003D232267D47DE6E81FFC93 /* HTMLTemplateBuilder.swift */; };
 		3A7FCCD1A20DD4C80A112AF3 /* Credits.rtf in Resources */ = {isa = PBXBuildFile; fileRef = B1D948FF5EB7CCEE5ABD6AB8 /* Credits.rtf */; };
@@ -51,7 +51,7 @@
 		8CE7EE906F0B83AE785AAD2E /* BuiltinThemes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BuiltinThemes.swift; sourceTree = "<group>"; };
 		A985C6DC6367AEC47A514AAE /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		B1D948FF5EB7CCEE5ABD6AB8 /* Credits.rtf */ = {isa = PBXFileReference; lastKnownFileType = text.rtf; path = Credits.rtf; sourceTree = "<group>"; };
-		B2F3E2C7F96E800DDC10264E /* PendingFileQueue.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PendingFileQueue.swift; sourceTree = "<group>"; };
+		B2F3E2C7F96E800DDC10264E /* DocumentWindowOpener.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DocumentWindowOpener.swift; sourceTree = "<group>"; };
 		C0A732E68551220293B5EFF2 /* ThemeManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ThemeManager.swift; sourceTree = "<group>"; };
 		D55B2A0D92A8BD1AC6F2CEA4 /* ThemesWatcher.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ThemesWatcher.swift; sourceTree = "<group>"; };
 		E3C77566CDA21AF7FBE7DE32 /* FocusedAppState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FocusedAppState.swift; sourceTree = "<group>"; };
@@ -76,7 +76,7 @@
 			children = (
 				8208E33A585D50C53487164C /* AppState.swift */,
 				E3C77566CDA21AF7FBE7DE32 /* FocusedAppState.swift */,
-				B2F3E2C7F96E800DDC10264E /* PendingFileQueue.swift */,
+				B2F3E2C7F96E800DDC10264E /* DocumentWindowOpener.swift */,
 				5FDB43559100C510F37B02F9 /* TOCHeading.swift */,
 			);
 			path = Models;
@@ -250,7 +250,7 @@
 				578F7CA3EF191F28E1CF4665 /* MarkdownRenderer.swift in Sources */,
 				61348C0A6730DE00826A52C5 /* MarkdownWebView.swift in Sources */,
 				16E95E4414D74BAF6E14E8C3 /* PDFPaginator.swift in Sources */,
-				2940359DDB899050891DD29F /* PendingFileQueue.swift in Sources */,
+				2940359DDB899050891DD29F /* DocumentWindowOpener.swift in Sources */,
 				DA325285FF6D8AD115E4B91B /* PreferencesView.swift in Sources */,
 				7B19D3EEE46195C6D07BB250 /* TOCHeading.swift in Sources */,
 				7968056229B59F7742A7B3AA /* TOCSidebar.swift in Sources */,
@@ -332,7 +332,7 @@
 					"@executable_path/../Frameworks",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 14.0;
-				MARKETING_VERSION = 1.5.17;
+				MARKETING_VERSION = 1.5.18;
 				PRODUCT_BUNDLE_IDENTIFIER = com.lightmd.LightMD;
 				PRODUCT_NAME = LightMD;
 				SDKROOT = macosx;
@@ -415,7 +415,7 @@
 					"@executable_path/../Frameworks",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 14.0;
-				MARKETING_VERSION = 1.5.17;
+				MARKETING_VERSION = 1.5.18;
 				PRODUCT_BUNDLE_IDENTIFIER = com.lightmd.LightMD;
 				PRODUCT_NAME = LightMD;
 				SDKROOT = macosx;
