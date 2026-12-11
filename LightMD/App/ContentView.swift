@@ -15,6 +15,7 @@ struct ContentView: View {
     @State private var activeHeadingID: String?
     @State private var isDropTargeted = false
     @State private var printShortcutMonitor: Any?
+    @State private var hostingWindow = HostingWindowRef()
 
     var body: some View {
         ZStack(alignment: .trailing) {
@@ -22,6 +23,8 @@ struct ContentView: View {
             // appear and writes the current frame back on resize/move. Zero
             // visual footprint.
             WindowStateBinder()
+                .frame(width: 0, height: 0)
+            HostingWindowReader(ref: hostingWindow)
                 .frame(width: 0, height: 0)
 
             // Theme background — always rendered underneath so that the
@@ -193,12 +196,21 @@ struct ContentView: View {
     // issue as the Cmd+T saga — see commits 2e5cece / 9989347 / 7108e3e). A
     // local NSEvent monitor runs before WebKit and before the SwiftUI command
     // chain, so it is the robust escape hatch.
+    //
+    // A local monitor sees every key event in the app, and each document
+    // window installs its own; in practice the most recently installed one
+    // runs first.
+    // So each monitor only acts on Cmd+P aimed at its own window — otherwise
+    // the newest window would export its document whichever window the user
+    // pressed Cmd+P in.
     private func installPrintShortcutMonitor() {
         guard printShortcutMonitor == nil else { return }
         let stateBox = appState
+        let windowRef = hostingWindow
         printShortcutMonitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { event in
             guard event.modifierFlags.intersection(.deviceIndependentFlagsMask) == .command,
                   event.charactersIgnoringModifiers == "p",
+                  let target = event.window, target === windowRef.window,
                   !stateBox.renderedHTML.isEmpty
             else { return event }
             stateBox.requestExport()
@@ -210,6 +222,40 @@ struct ContentView: View {
         if let monitor = printShortcutMonitor {
             NSEvent.removeMonitor(monitor)
             printShortcutMonitor = nil
+        }
+    }
+}
+
+/// Weak handle to the `NSWindow` hosting a view, filled in by
+/// `HostingWindowReader`.
+@MainActor
+private final class HostingWindowRef {
+    weak var window: NSWindow?
+}
+
+/// Zero-size view that records the window it is placed in.
+private struct HostingWindowReader: NSViewRepresentable {
+    let ref: HostingWindowRef
+
+    func makeNSView(context: Context) -> NSView { ReaderView(ref: ref) }
+    func updateNSView(_ nsView: NSView, context: Context) {}
+
+    private final class ReaderView: NSView {
+        let ref: HostingWindowRef
+
+        init(ref: HostingWindowRef) {
+            self.ref = ref
+            super.init(frame: .zero)
+        }
+
+        required init?(coder: NSCoder) { fatalError("init(coder:) is not used") }
+
+        override func viewDidMoveToWindow() {
+            super.viewDidMoveToWindow()
+            // Keep the last window on detach; the weak ref clears itself
+            // when the window goes away.
+            guard let window else { return }
+            ref.window = window
         }
     }
 }
