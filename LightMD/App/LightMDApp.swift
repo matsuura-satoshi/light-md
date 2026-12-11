@@ -12,15 +12,10 @@ struct LightMDApp: App {
     @State private var isManualCheck = false
 
     var body: some Scene {
-        WindowGroup {
-            ContentView()
-                .onOpenURL { url in
-                    // Two-path URL delivery: SwiftUI's onOpenURL and
-                    // AppDelegate.application(_:open:) both enqueue, and the
-                    // queue dedupes. Whichever path the platform fires on
-                    // cold launch, the URL ends up in the queue.
-                    PendingFileQueue.shared.enqueue(url)
-                }
+        // One window per document, keyed by the file URL (see
+        // DocumentWindowOpener for how files from Finder reach a window).
+        WindowGroup(for: URL.self) { $fileURL in
+            ContentView(fileURL: $fileURL)
                 .onAppear {
                     checkForUpdatesOnLaunch()
                 }

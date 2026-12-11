@@ -3,6 +3,13 @@ import WebKit
 import UniformTypeIdentifiers
 
 struct ContentView: View {
+    /// The file this window is bound to (the `WindowGroup(for: URL.self)`
+    /// value). Set at creation by `openWindow(value:)`; written back whenever
+    /// this window shows another file (first file of an event, drop, Open…),
+    /// so the window stays findable by URL.
+    @Binding var fileURL: URL?
+
+    @Environment(\.openWindow) private var openWindow
     @State private var appState = AppState()
     @State private var tocHeadings: [TOCHeading] = []
     @State private var activeHeadingID: String?
@@ -113,14 +120,53 @@ struct ContentView: View {
         }
         .focusedSceneValue(\.appState, appState)
         .onAppear {
-            drainPendingFiles()
+            DocumentWindowOpener.shared.register(openWindow)
+            if let fileURL, appState.currentFileURL == nil {
+                appState.openFile(fileURL)
+            }
             installPrintShortcutMonitor()
         }
         .onDisappear {
             removePrintShortcutMonitor()
         }
-        .onReceive(NotificationCenter.default.publisher(for: .didEnqueuePendingFile)) { _ in
-            drainPendingFiles()
+        // Route open-document events here instead of letting SwiftUI create
+        // a new window: events for this window's own file (preferred over
+        // any other window), and, while this window is still empty, any
+        // file, so an empty window is reused rather than left behind.
+        .handlesExternalEvents(
+            preferring: fileURL.map { [$0.absoluteString] } ?? [],
+            allowing: fileURL.map { [$0.absoluteString] } ?? ["*"]
+        )
+        .onOpenURL { url in
+            // This is the window SwiftUI picked for the event: a fresh or
+            // empty window (it gets the event's first file), or the window
+            // already showing this file.
+            guard DocumentWindowOpener.isMarkdown(url) else { return }
+            if appState.currentFileURL == nil {
+                // Bind right away, so a duplicate delivery of the same URL
+                // through AppDelegate finds this window by value.
+                fileURL = url
+                appState.openFile(url)
+            } else if appState.currentFileURL == url {
+                openWindow(value: url)  // already shown here: bring to front
+            } else {
+                // The preference match is string-based and looser than
+                // equality; never replace this window's file.
+                openWindow(value: url)
+            }
+        }
+        .onChange(of: appState.currentFileURL) { _, newURL in
+            // Drop / Open… changed the shown file: keep the value in sync.
+            if fileURL != newURL {
+                fileURL = newURL
+            }
+        }
+        .onChange(of: fileURL) { _, newURL in
+            // The value changed from outside (e.g. state restoration after
+            // the view appeared): show that file.
+            if let newURL, newURL != appState.currentFileURL {
+                appState.openFile(newURL)
+            }
         }
         .onChange(of: appState.themeManager.preferences.selectedTheme) { _, _ in
             appState.bindActiveThemeWatcher()
@@ -142,16 +188,6 @@ struct ContentView: View {
             if !appState.markdownContent.isEmpty {
                 appState.refreshCSSOnly()
             }
-        }
-    }
-
-    private func drainPendingFiles() {
-        // Only the empty window claims a pending URL. Windows already
-        // showing a file leave the queue alone so a new window/tab spawned
-        // for the next double-click can pick it up via its own onAppear.
-        guard appState.currentFileURL == nil else { return }
-        if let pending = PendingFileQueue.shared.dequeue() {
-            appState.openFile(pending)
         }
     }
 
